@@ -1,23 +1,25 @@
 #!/bin/bash
-# Setup script para Python Automation
+# Setup script - Install dependencies and configure environment
 
-set -e
+set -euo pipefail
 
-echo "📦 Configurando Python Automation..."
+echo "📦 Installing dependencies..."
+if command -v pip &> /dev/null; then
+    pip install -r requirements.txt
+    echo "✅ Dependencies installed"
+elif command -v pip3 &> /dev/null; then
+    pip3 install -r requirements.txt
+    echo "✅ Dependencies installed"
+else
+    echo "❌ pip not found"
+    exit 1
+fi
 
-# Check Python
-python3 --version || { echo "❌ Python 3 requerido"; exit 1; }
+if [ -f .env.example ]; then
+    if [ ! -f .env ]; then
+        cp .env.example .env
+        echo "✅ Environment file created from .env.example"
+    fi
+fi
 
-# Create venv
-[ -d "venv" ] || python3 -m venv venv
-source venv/bin/activate
-
-# Install dependencies
-pip install --upgrade pip
-pip install -r requirements.txt 2>/dev/null || pip install requests pandas schedule
-
-# Create .env from example
-[ -f ".env.example" ] && [ ! -f ".env" ] && cp .env.example .env
-
-echo "✅ Setup completado!"
-echo "Run: python3 main.py"
+echo "✅ Setup complete!"

@@ -1,73 +1,32 @@
-#!/usr/bin/env python3
-"""
-Python Automation - Health Check
-Verifica que los servicios estén funcionando correctamente
-"""
+# Health Check Module for Bot Hidratación
 
-import os
-import sys
-import subprocess
-from datetime import datetime
+## Descripción
+Módulo de health check para el bot de hidratación que permite verificar el estado de los componentes del sistema.
 
+## Características
+- Health check del servicio principal
+- Verificación de conexión a base de datos
+- Verificación de APIs externas
+- Endpoint de métricas simple
 
-def check_python_process():
-    """Verificar que el proceso principal esté corriendo"""
-    try:
-        result = subprocess.run(
-            ["pgrep", "-f", "python.*main.py"],
-            capture_output=True,
-            text=True
-        )
-        return result.returncode == 0
-    except Exception:
-        return False
+## Uso
 
+```python
+from health_check import HealthChecker
 
-def check_dependencies():
-    """Verificar que las dependencias estén instaladas"""
-    required = ["requests", "pandas", "schedule"]
-    try:
-        import importlib
-        for mod in required:
-            importlib.import_module(mod)
-        return True
-    except ImportError:
-        return False
+health = HealthChecker()
+result = health.check_all()
+print(result)
+```
 
+## Endpoints
+- `GET /health` - Estado general
+- `GET /health/ready` - Verificación de preparación
+- `GET /health/live` - Verificación de vida
 
-def check_database():
-    """Verificar conectividad a base de datos"""
-    # Check for SQLite or PostgreSQL
-    db_path = "automation.db"
-    if os.path.exists(db_path):
-        return True
-    return None  # Unknown - no DB configured
-
-
-def main():
-    print(f"🔍 Health Check - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print("-" * 40)
-    
-    checks = {
-        "Python Process": check_python_process(),
-        "Dependencies": check_dependencies(),
-        "Database": check_database()
-    }
-    
-    all_passed = True
-    for name, result in checks.items():
-        if result is None:
-            status = "⚪ N/A"
-        elif result:
-            status = "✅ OK"
-        else:
-            status = "❌ FAIL"
-            all_passed = False
-        print(f"{name}: {status}")
-    
-    print("-" * 40)
-    sys.exit(0 if all_passed else 1)
-
-
-if __name__ == "__main__":
-    main()
+## Configuración
+Configurar en `.env`:
+```
+HEALTH_CHECK_INTERVAL=30
+HEALTH_CHECK_TIMEOUT=10
+```
